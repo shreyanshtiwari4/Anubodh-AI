@@ -30,12 +30,11 @@ const courseSchema = new mongoose.Schema(
             index: true,
         },
 
-        modules: [
-            {
-                type: mongoose.Schema.Types.ObjectId,
-                ref: "Module",
-            },
-        ],
+        modules: {
+            type: [mongoose.Schema.Types.ObjectId],
+            ref: "Module",
+            default: [],
+        },
 
         status: {
             type: String,
