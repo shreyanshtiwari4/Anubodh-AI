@@ -1,4 +1,4 @@
-import mongoose, { mongo } from "mongoose";
+import mongoose from "mongoose";
 
 const lessonSchema = new mongoose.Schema(
     {
@@ -20,7 +20,7 @@ const lessonSchema = new mongoose.Schema(
         },
 
         content: {
-            type: [mongoose.Schema.Types.mixed],
+            type: [mongoose.Schema.Types.Mixed],
             default: [],
         },
 
@@ -31,11 +31,11 @@ const lessonSchema = new mongoose.Schema(
 
         status: {
             type: String,
-            enum: ["non_generated", "generating", "ready", "failed"],
+            enum: ["not_generated", "generating", "ready", "failed"],
             default: "not_generated",
         },
 
-        courseJobId: {
+        currentJobId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Job",
         },
