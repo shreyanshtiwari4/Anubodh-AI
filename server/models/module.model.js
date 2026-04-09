@@ -29,6 +29,6 @@ const moduleSchema = new mongoose.Schema(
 
 //indexing
 moduleSchema.index({ course: 1 });
-moduleScheme.index({ course: 1, order: 1 });
+moduleSchema.index({ course: 1, order: 1 });
 
 export default mongoose.model("Module", moduleSchema);
