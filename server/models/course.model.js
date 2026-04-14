@@ -62,6 +62,9 @@ courseSchema.index({ createdAt: -1 });
 courseSchema.index({ status: 1 });
 
 //indexing in order to prevent exact duplication
-courseSchema.index({ creator: 1, normalizedTopic: 1 });
+courseSchema.index(
+  { creator: 1, normalizedTopic: 1 },
+  { unique: true }
+);
 
 export default mongoose.model("Course", courseSchema);
