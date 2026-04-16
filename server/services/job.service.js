@@ -127,5 +127,42 @@ const processCourseJob = async (job) => {
 };
 
 const processLessonJob = async (job) => {
-    console.log("Processing lesson job:",job._id);
-}
+    const lesson = await Lesson.findById(job.referenceId);
+
+    if(!lesson) throw new Error("Lesson not found");
+
+    //stale jobs will be discarded
+    if(lesson.status !== "generating") return;
+    
+    try{
+        const dummyContent = [
+            {
+                type: "text",
+                content: `Introduction to ${lesson.title}`,
+            },
+            {
+                type: "text",
+                content: `Detailed explanation of ${lesson.title}`,
+            },
+            {
+                type: "mcq",
+                question: `What is ${lesson.title}?`,
+                options: ["Option A", "Option B", "Option C"],
+                answer: "Option A",
+            },
+        ];
+
+        lesson.content = dummyContent;
+        lesson.status = "ready";
+        lesson.currentJobId = null;
+
+        await lesson.save();
+    } catch(err){
+        //in case of failure
+        lesson.status = "failed";
+        lesson.currentJobId = null;
+        await lesson.save();
+
+        throw err;
+    }
+};
