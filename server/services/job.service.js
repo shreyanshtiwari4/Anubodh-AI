@@ -1,4 +1,7 @@
 import Job from "../models/job.model.js";
+import Course from "../models/course.model.js"
+import Module from "../models/module.model.js"
+import Lesson from "../models/lesson.model.js"
 
 // Creating the Job
 export const createJob = async ({ userId, type, referenceId }) => {
@@ -54,8 +57,74 @@ export const processJob = async (jobId) => {
 
 // respective process (Delegation)
 const processCourseJob = async (job) => {
-    console.log("Processing course job:", job._id);
-}
+    const courseId = job.referenceId;
+
+    console.log("Processing course:",courseId);
+
+    const course = await Course.findById(courseId);
+    if(!course) throw new Error("Course not found");
+
+    //dummy AI response
+    const dummyCourseStructure = {
+        title: course.title,
+        modules: [
+            {
+                title: "Introduction",
+                lessons: [
+                    { title: "What is OS" },
+                    { title: "History of OS" },
+                ],
+            },
+            {
+                title: "Process",
+                lessons: [
+                    { title: "Process Concept" },
+                    { title: "Scheduling" },
+                ],
+            },
+        ],
+    };
+
+    //validating the response
+    if(!dummyCourseStructure.modules?.length){
+        throw new Error("Invalid course structure");
+    }
+
+    const createdModuleIds = [];
+
+    for(let i = 0; i < dummyCourseStructure.modules.length; i++){
+        const moduleData = dummyCourseStructure.modules[i];
+        
+        const module = await Module.create({
+            title: moduleData.title,
+            course: course._id,
+            order: i,
+        });
+
+        //using insertMany (this is a optimisation as we are not making N (lesson) calls separately for each lesson)
+        const lessons = await Lesson.insertMany(
+            moduleData.lessons.map((lesson, j) => ({
+                title: lesson.title,
+                module: module._id,
+                order: j,
+                status: "not_generated",
+            }))
+        );
+
+        const lessonIds = lessons.map((l) => l._id);
+
+        module.lessons = lessonIds;
+
+        await module.save();
+
+        createdModuleIds.push(module._id);
+    }
+
+    course.modules = createdModuleIds;
+    course.status = "ready";
+
+    await course.save();
+};
 
 const processLessonJob = async (job) => {
     console.log("Processing lesson job:",job._id);
