@@ -137,18 +137,19 @@ const processLessonJob = async (job) => {
     try{
         const dummyContent = [
             {
-                type: "text",
-                content: `Introduction to ${lesson.title}`,
+                type: "heading",
+                text: `Introduction to ${lesson.title}`,
             },
             {
-                type: "text",
-                content: `Detailed explanation of ${lesson.title}`,
+                type: "paragraph",
+                text: `Detailed explanation of ${lesson.title}`,
             },
             {
                 type: "mcq",
                 question: `What is ${lesson.title}?`,
                 options: ["Option A", "Option B", "Option C"],
-                answer: "Option A",
+                answer: 0,
+                explanation: "Option A is correct because ..."
             },
         ];
 

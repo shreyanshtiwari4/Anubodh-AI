@@ -65,14 +65,14 @@ export const generateLesson = async (req, res, next) => {
 
 export const getLesson = async (req, res, next) => {
     try{
-        const lesson = await Lesson.findById(req.params.lessonId);
-
-        if(!lesson){
-            return res.status(404).json({ message: "Lesson not found" });
-        }
-
         if (!mongoose.Types.ObjectId.isValid(req.params.lessonId)) {
             return res.status(400).json({ message: "Invalid lessonId" });
+        }
+
+        const lesson = await Lesson.findById(req.params.lessonId);
+
+        if (!lesson) {
+            return res.status(404).json({ message: "Lesson not found" });
         }
 
         return res.json(lesson);
