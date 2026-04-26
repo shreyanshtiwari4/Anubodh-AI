@@ -2,6 +2,11 @@ import Job from "../models/job.model.js";
 import Course from "../models/course.model.js"
 import Module from "../models/module.model.js"
 import Lesson from "../models/lesson.model.js"
+import { validateCourse, validateLesson } from "../utils/aiValidator.js";
+import {
+  generateCourseAI,
+  generateLessonAI
+} from "./ai.service.js";
 
 // Creating the Job
 export const createJob = async ({ userId, type, referenceId }) => {
@@ -64,36 +69,20 @@ const processCourseJob = async (job) => {
     const course = await Course.findById(courseId);
     if(!course) throw new Error("Course not found");
 
-    //dummy AI response
-    const dummyCourseStructure = {
-        title: course.title,
-        modules: [
-            {
-                title: "Introduction",
-                lessons: [
-                    { title: "What is OS" },
-                    { title: "History of OS" },
-                ],
-            },
-            {
-                title: "Process",
-                lessons: [
-                    { title: "Process Concept" },
-                    { title: "Scheduling" },
-                ],
-            },
-        ],
-    };
+    //ai respoinse
+    const aiResponse = await generateCourseAI(course.title);
 
     //validating the response
-    if(!dummyCourseStructure.modules?.length){
-        throw new Error("Invalid course structure");
+    const validation = validateCourse(aiResponse);
+
+    if (!validation.valid) {
+        throw new Error(`AI Course Validation Failed: ${validation.error}`);
     }
 
     const createdModuleIds = [];
 
-    for(let i = 0; i < dummyCourseStructure.modules.length; i++){
-        const moduleData = dummyCourseStructure.modules[i];
+    for(let i = 0; i < aiResponse.modules.length; i++){
+        const moduleData = aiResponse.modules[i];
         
         const module = await Module.create({
             title: moduleData.title,
@@ -115,6 +104,9 @@ const processCourseJob = async (job) => {
 
         module.lessons = lessonIds;
 
+        course.description = aiResponse.description || "";
+        course.tags = aiResponse.tags || [];
+
         await module.save();
 
         createdModuleIds.push(module._id);
@@ -127,43 +119,42 @@ const processCourseJob = async (job) => {
 };
 
 const processLessonJob = async (job) => {
-    const lesson = await Lesson.findById(job.referenceId);
+  const lesson = await Lesson.findById(job.referenceId);
+  if (!lesson) throw new Error("Lesson not found");
+  if (lesson.status !== "generating") return;
 
-    if(!lesson) throw new Error("Lesson not found");
+  try {
+    const module = await Module.findById(lesson.module);
+    const course = await Course.findById(module.course);
+    if (!module || !course) throw new Error("Invalid lesson hierarchy");
 
-    //stale jobs will be discarded
-    if(lesson.status !== "generating") return;
-    
-    try{
-        const dummyContent = [
-            {
-                type: "heading",
-                text: `Introduction to ${lesson.title}`,
-            },
-            {
-                type: "paragraph",
-                text: `Detailed explanation of ${lesson.title}`,
-            },
-            {
-                type: "mcq",
-                question: `What is ${lesson.title}?`,
-                options: ["Option A", "Option B", "Option C"],
-                answer: 0,
-                explanation: "Option A is correct because ..."
-            },
-        ];
+    // Single call instead of two
+    const aiResponse = await generateLessonAI({
+      courseTitle: course.title,
+      moduleTitle: module.title,
+      lessonTitle: lesson.title,
+    });
 
-        lesson.content = dummyContent;
-        lesson.status = "ready";
-        lesson.currentJobId = null;
+    const validation = validateLesson({
+      title: aiResponse.title,
+      objectives: aiResponse.objectives,
+      content: aiResponse.content,
+    });
 
-        await lesson.save();
-    } catch(err){
-        //in case of failure
-        lesson.status = "failed";
-        lesson.currentJobId = null;
-        await lesson.save();
-
-        throw err;
+    if (!validation.valid) {
+      throw new Error(`AI Lesson Validation Failed: ${validation.error}`);
     }
+
+    lesson.content = aiResponse.content;
+    lesson.objectives = aiResponse.objectives;
+    lesson.status = "ready";
+    lesson.currentJobId = null;
+
+    await lesson.save();
+  } catch (err) {
+    lesson.status = "failed";
+    lesson.currentJobId = null;
+    await lesson.save();
+    throw err;
+  }
 };
