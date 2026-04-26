@@ -14,10 +14,23 @@ export const generateCourse = async (req, res, next) => {
         const cleanTitle = topic.trim();
         const normalizedTopic = cleanTitle.toLowerCase();
 
+        //early controller check for already existing course
+        const existingCourse = await Course.findOne({
+            creator: userId,
+            normalizedTopic,
+        });
+
+        if(existingCourse){
+            return res.json({
+                courseId: existingCourse._id,
+                status: existingCourse.status,
+            });
+        }
+
         //will create the course now using topic
         let course;
 
-        //this block handles duplication of course+creation
+        //this block handles duplication of course+creation at DB level, normalizedTopic+creator already marked as unique key
         try{
             course = await Course.create({
                 title: cleanTitle,
