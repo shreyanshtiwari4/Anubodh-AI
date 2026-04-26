@@ -1,13 +1,11 @@
+import 'dotenv/config';
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import testRoutes from "./routes/test.routes.js";
 import jobRoutes from "./routes/job.routes.js";
 import courseRoutes from "./routes/course.routes.js"
 import lessonRoutes from "./routes/lesson.routes.js"
-
-dotenv.config();
 
 const app = express();
 
