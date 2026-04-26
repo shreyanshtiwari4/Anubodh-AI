@@ -14,7 +14,10 @@ export const generateLesson = async (req, res, next) => {
 
         //atomic Lock, this will help avoid race condition
         const lesson = await Lesson.findOneAndUpdate(
-            { _id: lessonId, status: "not_generated" },
+            { 
+                _id: lessonId, status: 
+                { $in: ["not_generated","failed"] }
+            },
             { status: "generating" },
             { returnDocument: "after" }
         );
@@ -31,6 +34,15 @@ export const generateLesson = async (req, res, next) => {
                 return res.json({
                     lessonId: existingLesson._id,
                     status: existingLesson.status,
+                });
+            }
+
+            if(existingLesson.status === "failed") {
+                //retry us allowed
+                return res.json({
+                    lessonId: existingLesson._id,
+                    status: "failed",
+                    message: "Previous generation failed. Retry allowed."
                 });
             }
 
