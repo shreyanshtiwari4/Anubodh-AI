@@ -6,6 +6,7 @@ import testRoutes from "./routes/test.routes.js";
 import jobRoutes from "./routes/job.routes.js";
 import courseRoutes from "./routes/course.routes.js"
 import lessonRoutes from "./routes/lesson.routes.js"
+import youtubeRoutes from "./routes/youtube.routes.js"
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use("/api/test", testRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/lessons", lessonRoutes);
+app.use("/api/youtube", youtubeRoutes);
 
 //test route
 app.get("/",(req,res) => {
