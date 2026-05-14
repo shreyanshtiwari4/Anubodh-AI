@@ -28,7 +28,7 @@ const safeParse = (text) => {
 //retry atleast two times, as the response can fail mid way due to multiple reasons
 const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
-const withRetry = async (fn, retries = 2) => {
+export const withRetry = async (fn, retries = 2) => {
     let lastError; //will be useful for debugging purpose
     for (let i = 1; i <= retries; i++) {
         try{
