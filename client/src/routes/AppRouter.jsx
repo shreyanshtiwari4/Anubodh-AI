@@ -1,9 +1,65 @@
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import {
+  createBrowserRouter,
+  RouterProvider,
+} from "react-router-dom";
+
+import MainLayout from "@/components/layout/MainLayout";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+
+import HomePage from "@/pages/HomePage";
+import DashboardPage from "@/pages/DashboardPage";
+import CoursePage from "@/pages/CoursePage";
+import LessonPage from "@/pages/LessonPage";
+import NotFoundPage from "@/pages/NotFoundPage";
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <div>Home Page</div>,
+    element: <MainLayout />,
+    children: [
+      {
+        index: true,
+        element: <HomePage />,
+      },
+    ],
+  },
+
+  {
+    path: "/dashboard",
+    element: <DashboardLayout />,
+    children: [
+      {
+        index: true,
+        element: <DashboardPage />,
+      },
+    ],
+  },
+
+  {
+    path: "/course/:courseId",
+    element: <DashboardLayout />,
+    children: [
+      {
+        index: true,
+        element: <CoursePage />,
+      },
+    ],
+  },
+
+  {
+    path: "/lesson/:lessonId",
+    element: <DashboardLayout />,
+    children: [
+      {
+        index: true,
+        element: <LessonPage />,
+      },
+    ],
+  },
+
+  {
+    path: "*",
+    element: <NotFoundPage />,
   },
 ]);
 
