@@ -3,6 +3,8 @@ import {
   RouterProvider,
 } from "react-router-dom";
 
+import ProtectedRoute from "./ProtectedRoute";
+
 import MainLayout from "@/components/layout/MainLayout";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 
@@ -26,7 +28,11 @@ const router = createBrowserRouter([
 
   {
     path: "/dashboard",
-    element: <DashboardLayout />,
+    element: (
+      <ProtectedRoute>
+        <DashboardLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
@@ -37,7 +43,11 @@ const router = createBrowserRouter([
 
   {
     path: "/course/:courseId",
-    element: <DashboardLayout />,
+    element: (
+      <ProtectedRoute>
+        <DashboardLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
@@ -48,7 +58,11 @@ const router = createBrowserRouter([
 
   {
     path: "/lesson/:lessonId",
-    element: <DashboardLayout />,
+    element: (
+      <ProtectedRoute>
+        <DashboardLayout />
+      </ProtectedRoute>
+    ),
     children: [
       {
         index: true,
