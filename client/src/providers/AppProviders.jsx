@@ -5,6 +5,7 @@ import { queryClient } from "@/app/queryClient";
 
 import AuthProvider from "./AuthProvider";
 import useAxiosInterceptor from "@/hooks/useAxiosInterceptor";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 function AxiosInterceptorProvider({ children }) {
   useAxiosInterceptor();
@@ -19,6 +20,7 @@ function AppProviders({ children }) {
         <QueryClientProvider client={queryClient}>
           {children}
           <Toaster position="top-right" />
+          <ReactQueryDevtools initialIsOpen={false} />
         </QueryClientProvider>
       </AxiosInterceptorProvider>
     </AuthProvider>

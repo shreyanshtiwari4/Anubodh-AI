@@ -1,15 +1,12 @@
 import { useAuth0 } from "@auth0/auth0-react";
 import { Navigate } from "react-router-dom";
+import LoadingSpinner from "@/components/common/LoadingSpinner";
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated, isLoading } = useAuth0();
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        Loading...
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (!isAuthenticated) {
